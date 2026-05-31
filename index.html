@@ -390,7 +390,6 @@ button:hover{
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/heic2any/dist/heic2any.min.js"></script>
 
 <script>
 
@@ -531,67 +530,29 @@ function saveSettings(){
     alert("Configurações salvas com sucesso!");
 }
 
-async function processImage(file) {
-
-    if (
-        file.type === "image/heic" ||
-        file.type === "image/heif"
-    ) {
-
-        const jpgBlob = await heic2any({
-            blob: file,
-            toType: "image/jpeg",
-            quality: 0.8
-        });
-
-        file = new File(
-            [jpgBlob],
-            "photo.jpg",
-            {
-                type: "image/jpeg"
-            }
-        );
-    }
-
-    resizeImage(file, function(dataUrl){
-
-        studentData.photo = dataUrl;
-
-        try {
-
-            localStorage.setItem(
-                "studentCard",
-                JSON.stringify(studentData)
-            );
-
-            renderCard();
-
-        } catch(error) {
-
-            console.error(error);
-
-            alert(
-                "A imagem é muito grande para ser salva. Escolha uma imagem menor."
-            );
-        }
-    });
-}
-
 document.getElementById("photoInput")
-.addEventListener("change", async function(e){
+.addEventListener("change", function(e){
 
     const file = e.target.files[0];
 
     if(!file) return;
 
-    try {
-        await processImage(file);
-    } catch(error) {
-        console.error("Erro ao processar imagem:", error);
-        alert("Não foi possível processar esta imagem.");
-    }
-});
+    const reader = new FileReader();
 
+    reader.onload = function(event){
+
+        studentData.photo = event.target.result;
+
+        localStorage.setItem(
+            "studentCard",
+            JSON.stringify(studentData)
+        );
+
+        renderCard();
+    };
+
+    reader.readAsDataURL(file);
+});
 
 renderCard();
 loadForm();
