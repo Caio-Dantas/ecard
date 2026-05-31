@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carteirinha Estudantil</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f39a19;
+    min-height:100vh;
+}
+
+.topbar{
+    height:60px;
+    background:#c77700;
+    color:black;
+    display:flex;
+    align-items:center;
+    padding:0 20px;
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    z-index:1000;
+    box-shadow:0 2px 5px rgba(0,0,0,.15);
+}
+
+.hamburger{
+    font-size:28px;
+    cursor:pointer;
+    margin-right:15px;
+}
+
+.topbar h1{
+    font-size:20px;
+}
+
+.sidebar{
+    position:fixed;
+    top:0;
+    left:-260px;
+    width:260px;
+    height:100%;
+    background:#d88400;
+    color:white;
+    transition:0.3s;
+    z-index:1100;
+    padding-top:70px;
+}
+
+.sidebar.open{
+    left:0;
+}
+
+.sidebar a{
+    display:block;
+    color:black;
+    text-decoration:none;
+    padding:15px 25px;
+    transition:0.2s;
+}
+
+.sidebar a:hover{
+    background:#c77700;
+}
+
+.overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.4);
+    display:none;
+    z-index:1050;
+}
+
+.overlay.show{
+    display:block;
+}
+
+.container{
+    padding:90px 20px 40px;
+    max-width:900px;
+    margin:auto;
+}
+
+.page{
+    display:none;
+}
+
+.page.active{
+    display:block;
+}
+
+.card{
+    background:transparent;
+    max-width:420px;
+    margin:auto;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 5px 25px rgba(0,0,0,.15);
+    text-align:center;
+    box-shadow:none;
+    max-width:420px;
+}
+
+.usp-header{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.usp-logo{
+    width:180px;
+    max-width:100%;
+}
+
+.university-name{
+    font-size:18px;
+    margin-top:5px;
+}
+
+.student-type{
+    margin-top:20px;
+    font-size:34px;
+    font-weight:bold;
+    letter-spacing:2px;
+}
+
+.student-photo{
+    width:180px;
+    height:240px;
+    border-radius:0;
+    border:none;
+    background:#ddd;
+    object-fit:cover;
+}
+
+.student-name{
+    margin-top:15px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.student-ra{
+    font-size:18px;
+    margin-top:5px;
+}
+
+.student-course{
+    margin-top:10px;
+    font-size:18px;
+}
+
+.student-level{
+    margin-top:10px;
+    font-size:18px;
+}
+
+.qr-section{
+    margin-top:25px;
+}
+
+.qr-box{
+    background:white;
+    display:inline-block;
+    padding:18px;
+}
+
+.expiration{
+    margin-top:15px;
+    font-size:14px;
+}
+
+.card-header{
+    margin-bottom:20px;
+}
+
+.student-photo{
+    width:160px;
+    height:160px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid #0b5ed7;
+    background:#ddd;
+}
+
+.student-name{
+    margin-top:15px;
+    font-size:24px;
+    font-weight:bold;
+    color:#1f2937;
+}
+
+.info-list{
+    margin-top:20px;
+    text-align:left;
+}
+
+.info-item{
+    padding:10px 0;
+    border-bottom:1px solid #e5e7eb;
+}
+
+.info-label{
+    font-weight:bold;
+    color:#374151;
+}
+
+.qr-section{
+    margin-top:25px;
+}
+
+#qrcode{
+    display:flex;
+    justify-content:center;
+    margin-bottom:10px;
+}
+
+.expiration{
+    font-size:14px;
+    color:#555;
+    font-weight:bold;
+}
+
+.settings{
+    background:white;
+    border-radius:15px;
+    padding:25px;
+    box-shadow:0 5px 20px rgba(0,0,0,.1);
+}
+
+.form-group{
+    margin-bottom:18px;
+}
+
+label{
+    display:block;
+    margin-bottom:6px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+
+button{
+    background:#c77700;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    background:#a86500;
+}
+
+.section-title{
+    margin-bottom:20px;
+    color:#1f2937;
+}
+
+@media(max-width:500px){
+    .card{
+        padding:20px;
+    }
+
+    .student-photo{
+        width:130px;
+        height:130px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="hamburger" onclick="toggleMenu()">☰</div>
+    <h1>Carteirinha Estudantil</h1>
+</div>
+
+<div class="sidebar" id="sidebar">
+    <a href="#" onclick="showPage('home')">Carteirinha</a>
+    <a href="#" onclick="showPage('settings')">Configurações</a>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<div class="container">
+
+    <!-- HOME -->
+    <div id="home" class="page active">
+        <div class="card">
+
+    <div class="usp-header">
+        <img
+            src="https://scs.usp.br/identidadevisual/wp-content/uploads/2022/08/usp-logo-png-1.png"
+            alt="USP"
+            class="usp-logo"
+        >
+
+        <div class="university-name">
+            Universidade de São Paulo
+        </div>
+
+        <div class="student-type">
+            ALUNO
+        </div>
+    </div>
+
+    <img id="displayPhoto" class="student-photo">
+
+    <div class="student-name" id="displayName"></div>
+
+    <div class="student-ra" id="displayRA"></div>
+
+    <div class="student-course" id="displayCourse"></div>
+
+    <div class="student-level">
+        GRADUAÇÃO
+    </div>
+
+    <div class="qr-section">
+        <div class="qr-box">
+            <div id="qrcode"></div>
+        </div>
+
+        <div
+            class="expiration"
+            id="displayExpiration">
+        </div>
+    </div>
+
+</div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="settings" class="page">
+
+        <div class="settings">
+            <h2 class="section-title">Configurações</h2>
+
+            <div class="form-group">
+                <label>Foto do aluno</label>
+                <input type="file" id="photoInput" accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label>Nome</label>
+                <input type="text" id="nameInput">
+            </div>
+
+            <div class="form-group">
+                <label>RA</label>
+                <input type="text" id="raInput">
+            </div>
+
+            <div class="form-group">
+                <label>Curso</label>
+                <input type="text" id="courseInput">
+            </div>
+
+            <div class="form-group">
+                <label>Link do QR Code</label>
+                <input type="text" id="qrInput">
+            </div>
+
+            <div class="form-group">
+                <label>Data de validade</label>
+                <input type="date" id="expirationInput">
+            </div>
+
+            <button onclick="saveSettings()">Salvar</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+
+const defaultData = {
+    name: "João da Silva",
+    ra: "202500123",
+    course: "Ciência da Computação",
+    qr: "https://www.exemplo.com.br",
+    expiration: "2026-12-31",
+    photo: ""
+};
+
+let studentData = JSON.parse(
+    localStorage.getItem("studentCard")
+) || defaultData;
+
+function toggleMenu(){
+    document.getElementById("sidebar").classList.toggle("open");
+    document.getElementById("overlay").classList.toggle("show");
+}
+
+function showPage(pageId){
+
+    document.querySelectorAll(".page")
+        .forEach(p => p.classList.remove("active"));
+
+    document.getElementById(pageId)
+        .classList.add("active");
+
+    document.getElementById("sidebar")
+        .classList.remove("open");
+
+    document.getElementById("overlay")
+        .classList.remove("show");
+}
+
+function formatDate(dateString){
+
+    if(!dateString) return "";
+
+    const date = new Date(dateString + "T00:00:00");
+
+    return date.toLocaleDateString("pt-BR");
+}
+
+function renderCard(){
+
+    document.getElementById("displayName").textContent =
+        studentData.name;
+
+    document.getElementById("displayRA").textContent =
+        studentData.ra;
+
+    document.getElementById("displayCourse").textContent =
+        studentData.course;
+
+    document.getElementById("displayExpiration").textContent =
+        "Válido até: " + formatDate(studentData.expiration);
+
+    const photo = document.getElementById("displayPhoto");
+
+    if(studentData.photo){
+        photo.src = studentData.photo;
+    } else {
+        photo.src =
+        "data:image/svg+xml;base64," +
+        btoa(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300">
+            <rect width="100%" height="100%" fill="#d1d5db"/>
+            <text x="50%" y="50%" text-anchor="middle"
+             dominant-baseline="middle"
+             font-size="24"
+             fill="#555">
+             Sem Foto
+            </text>
+        </svg>`);
+    }
+
+    generateQRCode();
+}
+
+function generateQRCode(){
+
+    const qrContainer =
+        document.getElementById("qrcode");
+
+    qrContainer.innerHTML = "";
+
+    new QRCode(qrContainer,{
+        text: studentData.qr,
+        width:140,
+        height:140
+    });
+}
+
+function loadForm(){
+
+    document.getElementById("nameInput").value =
+        studentData.name;
+
+    document.getElementById("raInput").value =
+        studentData.ra;
+
+    document.getElementById("courseInput").value =
+        studentData.course;
+
+    document.getElementById("qrInput").value =
+        studentData.qr;
+
+    document.getElementById("expirationInput").value =
+        studentData.expiration;
+}
+
+function saveSettings(){
+
+    studentData.name =
+        document.getElementById("nameInput").value;
+
+    studentData.ra =
+        document.getElementById("raInput").value;
+
+    studentData.course =
+        document.getElementById("courseInput").value;
+
+    studentData.qr =
+        document.getElementById("qrInput").value;
+
+    studentData.expiration =
+        document.getElementById("expirationInput").value;
+
+    localStorage.setItem(
+        "studentCard",
+        JSON.stringify(studentData)
+    );
+
+    renderCard();
+
+    alert("Configurações salvas com sucesso!");
+}
+
+document.getElementById("photoInput")
+.addEventListener("change", function(e){
+
+    const file = e.target.files[0];
+
+    if(!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+
+        studentData.photo = event.target.result;
+
+        localStorage.setItem(
+            "studentCard",
+            JSON.stringify(studentData)
+        );
+
+        renderCard();
+    };
+
+    reader.readAsDataURL(file);
+});
+
+renderCard();
+loadForm();
+
+</script>
+
+</body>
+</html>
